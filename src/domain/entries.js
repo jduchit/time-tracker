@@ -60,9 +60,10 @@ export function updateEntry(id, field, value) {
     e.hours = roundH(n);
   } else if (field === 'projectId') {
     const p = projectById(value);
-    e.projectId = p ? p.id : '';
-    e.project = p ? p.name : '';
-    e.devops = p ? p.devops : '';
+    if (!p) return false;
+    e.projectId = p.id;
+    e.project = p.name;
+    e.devops = p.devops;
   } else if (field === 'date') {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     e.date = value;

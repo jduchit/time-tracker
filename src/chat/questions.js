@@ -21,9 +21,8 @@ export const AFTER_SAVE_CHIPS = [
   { label: 'Deshacer', send: 'deshacer' }
 ];
 
-const needsProject = () => S.projects.length > 0;
-
-const isComplete = (r) => r.hours > 0 && !!r.task && (!needsProject() || !!r.projectId || r.noProject);
+// Toda actividad necesita horas, tarea y proyecto antes de guardarse
+const isComplete = (r) => r.hours > 0 && !!r.task && !!r.projectId;
 
 export const rowLabel = (r) => (r.task ? `«${r.task}»` : 'esa actividad');
 
@@ -42,7 +41,7 @@ export function askNext() {
     };
   }
 
-  if (needsProject() && !r.projectId && !r.noProject) {
+  if (!r.projectId) {
     const options = (r.candidates.length ? r.candidates.map(projectById) : frequentProjects(4)).filter(Boolean);
     session.pending = { field: 'project', row: r, options };
     const label = `${capitalize(rowLabel(r))} (${fmtHs(r.hours)})`;
@@ -52,7 +51,7 @@ export function askNext() {
         : pick([`¿A qué proyecto va ${rowLabel(r)} (${fmtHs(r.hours)})?`, `${label}: ¿en qué proyecto lo pongo?`]),
       chips: options
         .map((p) => ({ label: p.name, send: p.name }))
-        .concat([{ label: 'Ver todos', send: 'ver todos' }, { label: 'Sin proyecto', send: 'sin proyecto' }])
+        .concat([{ label: 'Ver todos', send: 'ver todos' }])
     };
   }
 
@@ -142,11 +141,6 @@ export function answerPending(text, n) {
   if (findHours(text) || extractDate(text).date) return false;
 
   if (field === 'project') {
-    if (/^(sin proyecto|ninguno|ninguna|ningun proyecto|no tiene)$/.test(n)) {
-      row.noProject = true;
-      advance();
-      return true;
-    }
     if (/^(ver todos|todos|lista|ver lista|cuales hay|ver proyectos)$/.test(n)) {
       session.pending.options = activeProjects();
       botSay(['Estos son tus proyectos. Dime el número o el nombre:', { list: session.pending.options.map((p) => p.name) }]);
@@ -184,6 +178,6 @@ export function answerPending(text, n) {
 export function pendingHint() {
   const f = session.pending?.field;
   if (f === 'hours') return 'Perdona, no capté el tiempo. Dímelo así: «1 hora» o «30 minutos».';
-  if (f === 'project') return 'Mmm, no reconocí ese proyecto. Dime el nombre o el número, o escribe «ver todos».';
+  if (f === 'project') return 'Necesito un proyecto para anotarlo. Dime el nombre o el número, o escribe «ver todos».';
   return 'Dime brevemente qué hiciste.';
 }

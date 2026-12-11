@@ -5,6 +5,7 @@ import { toast } from '../core/dom.js';
 import { findHours } from '../parser/hours.js';
 import { extractDate } from '../parser/dates.js';
 import { parseQuick } from '../parser/activities.js';
+import { activeProjects } from '../domain/projects.js';
 import { assistParse, isAssistantEnabled, isBusy, hasQuota } from '../services/assistant.js';
 import { session, botSay, userSay, appendToLast, setTyping } from './session.js';
 import { askNext, advance, answerPending, pendingHint } from './questions.js';
@@ -77,6 +78,14 @@ export async function respond(raw, viaVoice = false) {
     return;
   }
   if (date) setDay(date);
+
+  if (!activeProjects().length) {
+    botSay(
+      ['Antes de anotar necesito al menos un proyecto, porque cada actividad va dentro de uno. Créalo o impórtalo en Proyectos y seguimos.'],
+      [{ label: 'Ir a Proyectos', action: () => (location.hash = 'proyectos') }]
+    );
+    return;
+  }
 
   const rows = (await interpret(date ? rest : text))?.filter((r) => r.task || r.hours > 0 || r.projectId);
   if (!rows) return;

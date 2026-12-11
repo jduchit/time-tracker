@@ -8,7 +8,8 @@ import { updateEntry, removeEntries, entryById } from '../domain/entries.js';
 
 function projectOptions(selectedId, emptyLabel, fallbackName) {
   const active = activeProjects();
-  const options = [h('option', { value: '' }, emptyLabel), ...active.map((p) => h('option', { value: p.id }, p.name))];
+  // La opcion vacia solo aparece en registros antiguos que quedaron sin proyecto
+  const options = [...(selectedId ? [] : [h('option', { value: '' }, emptyLabel)]), ...active.map((p) => h('option', { value: p.id }, p.name))];
   if (selectedId && !active.some((p) => p.id === selectedId)) {
     const p = projectById(selectedId);
     options.push(h('option', { value: selectedId }, p ? p.name + ' (inactivo)' : (fallbackName || 'Proyecto') + ' (eliminado)'));
@@ -31,11 +32,13 @@ async function confirmDelete(id) {
 
 function row(e, showDate) {
   const devops = h('input', { type: 'text', value: e.devops, maxLength: 40, 'aria-label': 'IdDevOps', onchange: (ev) => edit(e.id, 'devops', ev.target.value) });
-  const project = h('select', { 'aria-label': 'Proyecto' }, projectOptions(e.projectId, 'Sin proyecto', e.project));
+  const project = h('select', { 'aria-label': 'Proyecto' }, projectOptions(e.projectId, 'Elige un proyecto', e.project));
   project.value = e.projectId;
   project.addEventListener('change', () => {
     edit(e.id, 'projectId', project.value);
-    devops.value = projectById(project.value)?.devops || '';
+    // Si el cambio no era valido se vuelve a mostrar el proyecto que quedo guardado
+    project.value = entryById(e.id)?.projectId ?? '';
+    devops.value = entryById(e.id)?.devops || '';
   });
   return h(
     'tr',

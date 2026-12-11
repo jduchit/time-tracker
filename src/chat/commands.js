@@ -24,7 +24,7 @@ export function greet() {
     botSay(
       [
         `${greeting} Soy ${botName()} y te ayudo con el reporte de horas: tú me cuentas qué hiciste y yo lo voy anotando.`,
-        'Para reconocer tus proyectos necesito la lista. Puedes importar un Excel o un reporte de horas anterior en Proyectos. Si prefieres, igual puedo anotar sin proyecto.'
+        'Para reconocer tus proyectos necesito la lista. Puedes importar un Excel o un reporte de horas anterior en Proyectos, o crearlos a mano. Cada actividad se anota en un proyecto, así que cárgalos antes de empezar.'
       ],
       [
         { label: 'Cargar proyectos', action: go('proyectos') },

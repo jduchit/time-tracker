@@ -213,3 +213,21 @@ def test_responsive_without_horizontal_overflow(make_page, width):
     for view in ["hoy", "historial", "proyectos", "configuracion"]:
         page.goto(page.url.split("#")[0] + "#" + view)
         assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), view
+
+
+# ---- Proyecto obligatorio ----
+
+
+def test_cannot_save_without_project(app):
+    say(app, "reunión con cliente 1 hora")
+    reply = say(app, "sin proyecto")
+    assert "proyecto" in reply.lower()
+    assert stored(app, "entries") in (None, [])
+    assert app.locator(".chip", has_text="Sin proyecto").count() == 0
+
+
+def test_asks_for_projects_when_none_exist(make_page):
+    page = make_page()
+    reply = say(page, "2h banco revisión")
+    assert "proyecto" in reply.lower()
+    assert stored(page, "entries") in (None, [])
