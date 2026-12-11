@@ -20,6 +20,15 @@ export function configureDictation(h) {
 
 export const isListening = () => listening;
 
+/* Mensaje claro para los errores mas comunes del reconocimiento de voz */
+function errorMessage(code) {
+  if (code === 'not-allowed') return 'permiso de micrófono denegado';
+  if (code === 'service-not-allowed') return 'el navegador no permite el dictado en esta página';
+  if (code === 'network') return 'el navegador no pudo conectar con su servicio de voz. En Brave no funciona, prueba en Chrome o Edge';
+  if (code === 'audio-capture') return 'no se encontró un micrófono';
+  return code;
+}
+
 /* base es el texto que ya habia escrito, el dictado se agrega despues */
 export function startListening(base = '') {
   if (!Recognition || listening) return;
@@ -40,7 +49,7 @@ export function startListening(base = '') {
   };
   recognizer.onerror = (ev) => {
     if (ev.error === 'no-speech' || ev.error === 'aborted') return;
-    handlers.onError(ev.error === 'not-allowed' ? 'permiso de micrófono denegado' : ev.error);
+    handlers.onError(errorMessage(ev.error));
   };
   recognizer.onend = () => {
     listening = false;

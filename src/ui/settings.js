@@ -228,7 +228,7 @@ export function initSettings() {
   });
 
   $('#voiceNote').textContent = canDictate
-    ? 'El dictado usa el reconocimiento de voz del navegador: en Chrome y Edge el audio lo procesa el servicio de voz del navegador, fuera de esta página. La lectura en voz alta se hace en tu equipo.'
+    ? 'El dictado usa el reconocimiento de voz del navegador y funciona sin clave de API: en Chrome y Edge el audio lo procesa el servicio de voz del navegador, fuera de esta página. En Brave el dictado no está disponible. La lectura en voz alta se hace en tu equipo.'
     : 'Este navegador no tiene reconocimiento de voz. Funciona en Chrome y Edge, también en el celular.';
 
   bindFields();
