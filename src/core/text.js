@@ -58,6 +58,21 @@ export const splitLines = (value) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
+/*
+ * Quita muletillas tipicas del dictado por voz
+ * Solo palabras que casi nunca aportan significado, para no cambiar lo que la persona quiso decir
+ */
+const FILLERS = /(?:^|\s)(?:e+h+|e+m+|m+h*m+|h+m+|o sea|pues)(?=[\s,.]|$)/gi;
+
+export function cleanDictation(value) {
+  return String(value ?? '')
+    .replace(FILLERS, ' ')
+    .replace(/\s+([,.;:])/g, '$1')
+    .replace(/^[\s,.;:]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

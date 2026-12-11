@@ -1,5 +1,5 @@
 import { S, setDay } from '../core/state.js';
-import { cleanText, norm, LIMITS } from '../core/text.js';
+import { cleanText, cleanDictation, norm, LIMITS } from '../core/text.js';
 import { dayRef, fmtShort } from '../core/dates.js';
 import { toast } from '../core/dom.js';
 import { findHours } from '../parser/hours.js';
@@ -41,11 +41,13 @@ async function interpret(body) {
 }
 
 export async function respond(raw, viaVoice = false) {
-  const text = cleanText(raw, LIMITS.message, true);
-  if (!text) return;
+  const heard = cleanText(raw, LIMITS.message, true);
+  if (!heard) return;
+  // Lo dictado se muestra tal cual y se interpreta sin muletillas
+  const text = (viaVoice && cleanDictation(heard)) || heard;
   session.voiceTurn = viaVoice;
   session.finished = false;
-  userSay(text);
+  userSay(heard);
   const n = norm(text);
 
   if (isOffLimits(text, n)) {
