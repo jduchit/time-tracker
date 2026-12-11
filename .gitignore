@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Datos locales: nunca subir exportaciones, respaldos ni reportes
+*.csv
+*.xlsx
+*.xls
+*.json
+!manifest.webmanifest
+!.prettierrc.json
+*.ics
+
+# Sitio generado por el workflow
+_site/
