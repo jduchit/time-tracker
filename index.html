@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Asistente conversacional para preparar el reporte de horas y exportarlo a CSV.">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.anthropic.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'">
+  <title>Registro de horas</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/views.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1><svg class="logo" viewBox="56 72 192 106" role="img" aria-label="ioA"><g fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><line x1="72" y1="112" x2="72" y2="164"/><path d="M137.7 114 A30 30 0 1 1 112.3 114"/><line x1="125" y1="108" x2="125" y2="130" stroke-width="6"/><polyline points="176,168 208,106 240,168"/></g><circle class="dot" cx="72" cy="88" r="8.5"/></svg><span id="appTitle">Registro de horas</span></h1>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button role="tab" data-view="hoy">Hoy</button>
+      <button role="tab" data-view="historial">Historial</button>
+      <button role="tab" data-view="proyectos">Proyectos</button>
+      <button role="tab" data-view="configuracion">Configuración</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============================ HOY ============================ -->
+<section class="view" id="view-hoy" aria-label="Hoy">
+  <div class="layout-hoy">
+    <div class="card chat">
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <label for="chatInput" class="sr-only">Mensaje</label>
+        <textarea id="chatInput" rows="1" placeholder="Escribe o dicta lo que hiciste…"></textarea>
+        <button type="button" class="btn icon-btn" id="btnMic" title="Dictar" aria-label="Dictar" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button type="submit" class="btn primary icon-btn" title="Enviar" aria-label="Enviar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="side">
+      <div class="card"><div class="card-body">
+        <div class="daynav">
+          <button class="btn sm" id="btnPrevDay" aria-label="Día anterior">‹</button>
+          <label for="dayInput" class="sr-only">Fecha</label>
+          <input type="date" id="dayInput">
+          <button class="btn sm" id="btnNextDay" aria-label="Día siguiente">›</button>
+          <button class="btn sm" id="btnToday">Hoy</button>
+        </div>
+        <div class="bigtotal num" id="dayTotal"></div>
+        <div class="meter" id="dayMeter"><span></span></div>
+        <div class="hint u-mb14" id="dayStatus"></div>
+        <div class="actions">
+          <button class="btn" id="btnCopyDay">Copiar para Excel</button>
+          <button class="btn primary" id="btnExportDay">Descargar CSV</button>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body reminder-line">
+        <span id="reminderStatus"></span>
+        <a href="#configuracion" class="btn sm" id="btnReminderCfg">Configurar</a>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Registros del día</h2><span class="hint u-m0">Puedes corregir cualquier campo directamente aquí.</span></div>
+    <div class="table-wrap"><table class="table" id="dayTable"></table></div>
+  </div>
+</section>
+
+<!-- ============================ HISTORIAL ============================ -->
+<section class="view" id="view-historial" aria-label="Historial">
+  <div class="card"><div class="card-body filters">
+    <div class="field"><label for="hFrom">Desde</label><input type="date" id="hFrom"></div>
+    <div class="field"><label for="hTo">Hasta</label><input type="date" id="hTo"></div>
+    <div class="actions" id="rangeButtons">
+      <button class="btn sm" data-range="week">Esta semana</button>
+      <button class="btn sm" data-range="lastweek">Semana pasada</button>
+      <button class="btn sm" data-range="month">Este mes</button>
+      <button class="btn sm" data-range="lastmonth">Mes pasado</button>
+    </div>
+    <div class="field"><label for="hProject">Proyecto</label><select id="hProject"></select></div>
+    <div class="field grow"><label for="hSearch">Buscar</label><input type="search" id="hSearch" placeholder="Tarea, descripción…"></div>
+  </div></div>
+
+  <div class="stats" id="hStats"></div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Registros</h2>
+      <div class="actions">
+        <button class="btn sm" id="btnCopyRange">Copiar para Excel</button>
+        <button class="btn sm primary" id="btnExportRange">Descargar CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table class="table" id="hTable"></table></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h2>Por día</h2></div><ul class="list" id="hByDay"></ul></div>
+    <div class="card"><div class="card-head"><h2>Por proyecto</h2></div><ul class="list" id="hByProject"></ul></div>
+  </div>
+</section>
+
+<!-- ============================ PROYECTOS ============================ -->
+<section class="view" id="view-proyectos" aria-label="Proyectos">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Nuevo proyecto</h2></div>
+      <form class="card-body" id="projectForm" autocomplete="off">
+        <div class="field"><label for="pName">Nombre exacto (como debe salir en el reporte)</label><input type="text" id="pName" required></div>
+        <div class="form-grid">
+          <div class="field"><label for="pDevops">IdDevOps</label><input type="text" id="pDevops"></div>
+          <div class="field"><label for="pAliases">Alias (separados por coma)</label><input type="text" id="pAliases" placeholder="soporte, mesa"></div>
+        </div>
+        <div class="field"><label for="pTasks">Tareas frecuentes (una por línea)</label><textarea id="pTasks" rows="3"></textarea></div>
+        <div class="actions u-end"><button class="btn primary" type="submit">Agregar proyecto</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Importar</h2></div>
+      <div class="card-body">
+        <p class="hint">Sube un Excel o CSV. Si tiene encabezados, se usan las columnas <code>Proyecto</code>, <code>IdDevOps</code>, <code>Alias</code> y <code>Nombre de la tarea</code>. Si no, la columna A es el nombre y la B el IdDevOps. Un reporte de horas anterior también sirve: se extraen los proyectos y sus tareas.</p>
+        <div class="field"><label for="pFile">Archivo (.xlsx o .csv)</label><input type="file" id="pFile" accept=".xlsx,.csv,.txt"></div>
+        <div class="field"><label for="pPaste">O pega una lista (una por línea, opcional <code>nombre;IdDevOps</code>)</label><textarea id="pPaste" rows="3"></textarea></div>
+        <div class="actions"><button class="btn" id="btnPasteImport">Importar lista</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>Proyectos</h2><span class="badge" id="pCount"></span>
+      <div class="actions"><input type="search" id="pFilter" placeholder="Filtrar…" aria-label="Filtrar proyectos" class="u-w200"></div>
+    </div>
+    <p class="hint u-note">Los <b>alias</b> son las palabras con que nombras el proyecto al hablar (por ejemplo «soporte» o «el banco»). Con ellos se reconoce mejor.</p>
+    <div class="table-wrap"><table class="table" id="pTable"></table></div>
+  </div>
+</section>
+
+<!-- ============================ CONFIGURACION ============================ -->
+<section class="view" id="view-configuracion" aria-label="Configuración">
+  <div class="settings">
+    <nav class="settings-nav" id="settingsNav" aria-label="Secciones de configuración">
+      <button type="button" data-target="cfg-general">General</button>
+      <button type="button" data-target="cfg-reporte">Reporte CSV</button>
+      <button type="button" data-target="cfg-recordatorio">Recordatorio</button>
+      <button type="button" data-target="cfg-voz">Voz</button>
+      <button type="button" data-target="cfg-datos">Datos y respaldo</button>
+      <button type="button" data-target="cfg-avanzado">Interpretación avanzada</button>
+      <button type="button" data-target="cfg-seguridad">Privacidad y seguridad</button>
+    </nav>
+
+    <div class="settings-body">
+      <!-- General -->
+      <section class="card cfg" id="cfg-general" aria-labelledby="h-general">
+        <div class="card-head"><h2 id="h-general">General</h2><p class="sub">Cómo te saluda y cuál es tu meta diaria.</p></div>
+        <div class="card-body fields">
+          <div class="field"><label for="cUser">Tu nombre</label><input type="text" id="cUser" data-setting="userName" maxlength="40" placeholder="Para saludarte (opcional)"></div>
+          <div class="field"><label for="cBot">Nombre en la conversación</label><input type="text" id="cBot" data-setting="botName" maxlength="30"></div>
+          <div class="field"><label for="cTitle">Título de la página</label><input type="text" id="cTitle" data-setting="appTitle" maxlength="60"></div>
+          <div class="field"><label for="cTarget">Horas por día (meta)</label><input type="number" id="cTarget" data-setting="dailyTarget" min="0" max="24" step="0.5" inputmode="decimal"></div>
+          <div class="field"><label for="cRound">Redondear horas a</label>
+            <select id="cRound" data-setting="rounding">
+              <option value="0">Sin redondeo</option><option value="0.1">0.1 h</option>
+              <option value="0.25">15 min (0.25 h)</option><option value="0.5">30 min (0.5 h)</option>
+            </select></div>
+        </div>
+      </section>
+
+      <!-- Reporte CSV -->
+      <section class="card cfg" id="cfg-reporte" aria-labelledby="h-reporte">
+        <div class="card-head"><h2 id="h-reporte">Reporte CSV</h2><p class="sub">Ajústalo al formato que te pide tu empresa. La vista previa se actualiza al instante.</p></div>
+        <div class="card-body">
+          <h3 class="subhead">Formato</h3>
+          <div class="fields">
+            <div class="field"><label for="cSep">Separador</label>
+              <select id="cSep" data-setting="separator"><option value=";">Punto y coma ( ; )</option><option value=",">Coma ( , )</option><option value="tab">Tabulación</option></select></div>
+            <div class="field"><label for="cDate">Formato de fecha</label>
+              <input type="text" id="cDate" data-setting="dateFormat" list="dateFormats" maxlength="20">
+              <datalist id="dateFormats"><option value="M/DD/YYYY"><option value="MM/DD/YYYY"><option value="DD/MM/YYYY"><option value="D/M/YYYY"><option value="YYYY-MM-DD"></datalist></div>
+            <div class="field"><label for="cDec">Separador decimal</label>
+              <select id="cDec" data-setting="decimalSep"><option value=".">Punto (1.50)</option><option value=",">Coma (1,50)</option></select></div>
+            <div class="field"><label for="cDecimals">Decimales en horas</label>
+              <select id="cDecimals" data-setting="decimals"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>
+            <div class="field full"><label for="cFile">Nombre del archivo</label><input type="text" id="cFile" data-setting="fileName" maxlength="80"><span class="hint u-m0">Usa <code>{desde}</code> y <code>{hasta}</code> para las fechas.</span></div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" data-setting="descFallback"><span>Si la descripción está vacía, usar el nombre de la tarea</span></label>
+            <label class="check"><input type="checkbox" data-setting="bom"><span>Compatibilidad con Excel (acentos y emojis)</span></label>
+            <label class="check"><input type="checkbox" data-setting="csvProtect"><span>Proteger contra fórmulas en celdas de texto</span></label>
+          </div>
+
+          <h3 class="subhead">Columnas</h3>
+          <p class="hint">Escribe el encabezado tal como lo pide tu empresa y elige qué dato va en cada columna. Puedes agregar, quitar o cambiar el orden.</p>
+          <ol class="cols" id="colsList"></ol>
+          <div class="actions u-mt10">
+            <button type="button" class="btn sm" id="btnAddCol">+ Agregar columna</button>
+            <button type="button" class="btn sm ghost" id="btnResetCols">Restablecer columnas</button>
+          </div>
+
+          <h3 class="subhead">Vista previa</h3>
+          <pre class="preview" id="csvPreview"></pre>
+          <p class="hint u-warn u-mt8" id="sepWarning" hidden>El separador y el decimal son ambos coma: las horas irán entre comillas.</p>
+        </div>
+      </section>
+
+      <!-- Recordatorio -->
+      <section class="card cfg" id="cfg-recordatorio" aria-labelledby="h-rec">
+        <div class="card-head"><h2 id="h-rec">Recordatorio</h2><p class="sub">Para que no se te pase reportar.</p></div>
+        <div class="card-body">
+          <div class="fields">
+            <div class="field"><label for="cRemTime">Hora</label><input type="time" id="cRemTime" data-setting="reminderTime"></div>
+            <div class="field"><span class="label" id="lblDays">Días</span><div class="days" id="remDays" role="group" aria-labelledby="lblDays"></div></div>
+          </div>
+          <div class="option-box">
+            <div><b>En tu calendario</b> <span class="badge">recomendado</span>
+            <p class="hint u-mt4">Un evento que se repite en Outlook, Google o el celular. Avisa aunque la página esté cerrada y trae el enlace para abrirla.</p></div>
+            <button class="btn primary" id="btnIcs">Agregar a mi calendario</button>
+          </div>
+          <div class="option-box">
+            <div><b>En el navegador</b>
+            <p class="hint u-mt4">Muestra un aviso a esa hora, solo si la página está abierta.</p>
+            <label class="check u-mt8"><input type="checkbox" data-setting="reminderEnabled"><span>Avisarme en el navegador</span></label>
+            <label class="check u-mt6"><input type="checkbox" data-setting="reminderOnlyIfMissing"><span>Solo si no he completado las horas del día</span></label></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Voz -->
+      <section class="card cfg" id="cfg-voz" aria-labelledby="h-voz">
+        <div class="card-head"><h2 id="h-voz">Voz</h2><p class="sub">Dicta en lugar de escribir.</p></div>
+        <div class="card-body">
+          <div class="checks">
+            <label class="check"><input type="checkbox" data-setting="micEnabled"><span>Mostrar botón para dictar</span></label>
+            <label class="check"><input type="checkbox" data-setting="autoSend"><span>Enviar al terminar de hablar</span></label>
+            <label class="check"><input type="checkbox" data-setting="voiceReplies"><span>Leer las respuestas en voz alta</span></label>
+            <label class="check"><input type="checkbox" data-setting="handsFree"><span>Manos libres: después de responder, vuelve a escuchar hasta que digas «listo»</span></label>
+          </div>
+          <div class="fields"><div class="field"><label for="cLang">Idioma</label><input type="text" id="cLang" data-setting="speechLang" placeholder="es-CO" maxlength="10"></div></div>
+          <p class="hint u-m0" id="voiceNote"></p>
+        </div>
+      </section>
+
+      <!-- Datos -->
+      <section class="card cfg" id="cfg-datos" aria-labelledby="h-datos">
+        <div class="card-head"><h2 id="h-datos">Datos y respaldo</h2><p class="sub">Todo vive en este navegador. Guarda un respaldo de vez en cuando.</p></div>
+        <div class="card-body">
+          <div class="option-box">
+            <div><b>Compartir con el equipo</b><p class="hint u-mt4">Exporta proyectos y formato para que un compañero los importe. Compártelo por el canal interno, nunca en el repositorio.</p></div>
+            <button class="btn" id="btnExportConfig">Exportar configuración</button>
+          </div>
+          <div class="option-box">
+            <div><b>Respaldo completo</b><p class="hint u-mt4">Incluye también tus registros de horas.</p></div>
+            <button class="btn" id="btnBackup">Descargar respaldo</button>
+          </div>
+          <div class="option-box">
+            <div class="u-grow"><b>Importar</b><p class="hint u-mt4b8">Configuración o respaldo (.json).</p>
+            <input type="file" id="cImport" accept=".json,application/json"></div>
+          </div>
+          <div class="option-box danger-zone">
+            <div><b>Borrar todo</b><p class="hint u-mt4">Elimina proyectos, registros, configuración y clave de este navegador.</p></div>
+            <button class="btn danger" id="btnWipe">Borrar todos los datos</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Avanzado -->
+      <section class="card cfg" id="cfg-avanzado" aria-labelledby="h-av">
+        <div class="card-head"><h2 id="h-av">Interpretación avanzada</h2><p class="sub">Opcional. Viene apagada.</p></div>
+        <div class="card-body">
+          <p class="hint">Por defecto todo se interpreta en tu navegador, sin conexión ni costo. Si escribes de forma muy libre, puedes usar un modelo de lenguaje con tu propia clave de la API de Anthropic. Cada mensaje se cobra a esa cuenta y envía el texto y la lista de proyectos a api.anthropic.com.</p>
+          <label class="check"><input type="checkbox" data-setting="aiEnabled"><span>Usar interpretación avanzada</span></label>
+          <div class="fields">
+            <div class="field"><label for="cKey">Clave de API</label><input type="password" id="cKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" maxlength="200"></div>
+            <div class="field"><label for="cModel">Modelo</label><input type="text" id="cModel" data-setting="aiModel" spellcheck="false" maxlength="60"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="cKeyRemember"><span>Recordar la clave en este navegador (si no, se borra al cerrar la pestaña)</span></label>
+        </div>
+      </section>
+
+      <!-- Seguridad -->
+      <section class="card cfg" id="cfg-seguridad" aria-labelledby="h-seg">
+        <div class="card-head"><h2 id="h-seg">Privacidad y seguridad</h2></div>
+        <div class="card-body">
+          <ul class="privacy">
+            <li>No hay servidor: proyectos, registros y configuración quedan solo en este navegador.</li>
+            <li>La conversación se interpreta en tu equipo. Solo sale información si usas el dictado (servicio de voz del navegador) o la interpretación avanzada.</li>
+            <li>La página no carga nada de otros sitios y solo puede conectarse a api.anthropic.com, y únicamente si activas la interpretación avanzada.</li>
+            <li>Todo lo que escribes se muestra como texto, nunca se ejecuta. Las instrucciones ajenas al registro de horas se rechazan.</li>
+            <li>La clave de API nunca se incluye en las exportaciones.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">Los datos se guardan solo en este navegador.</footer>
+
+<dialog id="confirmDialog">
+  <form method="dialog">
+    <div class="card-head"><h2 id="confirmTitle"></h2></div>
+    <div class="card-body"><p id="confirmText"></p></div>
+    <div class="card-foot"><div class="actions"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" id="confirmOk" value="ok">Aceptar</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="projectDialog">
+  <form method="dialog" autocomplete="off">
+    <div class="card-head"><h2>Editar proyecto</h2></div>
+    <div class="card-body">
+      <div class="field"><label for="eName">Nombre</label><input type="text" id="eName" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="eDevops">IdDevOps</label><input type="text" id="eDevops"></div>
+        <div class="field"><label for="eAliases">Alias (separados por coma)</label><input type="text" id="eAliases"></div>
+      </div>
+      <div class="field"><label for="eTasks">Tareas frecuentes (una por línea)</label><textarea id="eTasks" rows="4"></textarea></div>
+      <label class="check"><input type="checkbox" id="eActive"><span>Activo (aparece en las listas)</span></label>
+    </div>
+    <div class="card-foot"><div class="actions"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn primary" value="ok">Guardar</button></div></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

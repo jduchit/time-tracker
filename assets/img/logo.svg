@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 72 192 106" role="img" aria-label="ioA">
+  <g fill="none" stroke="#16161D" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="72" y1="112" x2="72" y2="164"/>
+    <path d="M137.7 114 A30 30 0 1 1 112.3 114"/>
+    <line x1="125" y1="108" x2="125" y2="130" stroke-width="6"/>
+    <polyline points="176,168 208,106 240,168"/>
+  </g>
+  <circle cx="72" cy="88" r="8.5" fill="#C94FD6"/>
+</svg>

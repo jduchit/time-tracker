@@ -1,0 +1,56 @@
+/* Tokens de diseno: paleta ioA, tipografia y medidas */
+:root {
+  --bg: #efeff4;
+  --surface: #fff;
+  --surface-2: #f6f5f9;
+  --border: #e1dfe8;
+  --border-strong: #c9c6d3;
+  --text: #16161d;
+  --muted: #6b6b7a;
+  --faint: #9a99a6;
+  --accent: #8b3fc8;
+  --accent-hover: #7433ae;
+  --accent-soft: #f3eafb;
+  --on-accent: #fff;
+  --brand-dot: #c94fd6;
+  --brand-bar: #b14bd1;
+  --danger: #c0322b;
+  --danger-soft: #fdecea;
+  --warn: #946200;
+  --warn-soft: #fff5d9;
+  --ok: #1a7f37;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(22, 22, 29, .05);
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111116;
+    --surface: #1a1a22;
+    --surface-2: #22222c;
+    --border: #2e2e3a;
+    --border-strong: #454554;
+    --text: #ececf1;
+    --muted: #a9a8b6;
+    --faint: #77768a;
+    --accent: #c27ae6;
+    --accent-hover: #d396ef;
+    --accent-soft: #2c1f38;
+    --on-accent: #16161d;
+    --brand-dot: #c94fd6;
+    --brand-bar: #b14bd1;
+    --danger: #f07a70;
+    --danger-soft: #3a201e;
+    --warn: #ddb24c;
+    --warn-soft: #342a12;
+    --ok: #5cc278;
+    --shadow: none;
+  }
+}
+
+/* Alto del encabezado, lo actualiza main.js segun el tamano real */
+:root {
+  --topbar-h: 57px;
+}
