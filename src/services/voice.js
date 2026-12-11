@@ -11,6 +11,10 @@ const canSpeak = 'speechSynthesis' in window;
 
 let recognizer = null;
 let listening = false;
+let silenceTimer = null;
+
+// Silencio que se espera antes de dar por terminado el dictado
+const SILENCE_MS = 4000;
 let handlers = { onText: () => {}, onFinal: () => {}, onState: () => {}, onError: () => {} };
 
 /* Registra quien recibe el texto dictado (la vista de conversacion) */
@@ -35,11 +39,14 @@ export function startListening(base = '') {
   if (canSpeak) speechSynthesis.cancel();
   recognizer = new Recognition();
   recognizer.lang = S.settings.speechLang || 'es-CO';
-  recognizer.continuous = false;
+  // Sigue escuchando entre pausas y se detiene solo tras un silencio largo o al pulsar el boton
+  recognizer.continuous = true;
   recognizer.interimResults = true;
   let finalText = '';
 
   recognizer.onresult = (ev) => {
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(stopListening, SILENCE_MS);
     let interim = '';
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
       if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
@@ -52,6 +59,7 @@ export function startListening(base = '') {
     handlers.onError(errorMessage(ev.error));
   };
   recognizer.onend = () => {
+    clearTimeout(silenceTimer);
     listening = false;
     handlers.onState(false);
     handlers.onFinal((base + finalText).trim(), !!finalText.trim());
