@@ -231,3 +231,12 @@ def test_asks_for_projects_when_none_exist(make_page):
     reply = say(page, "2h banco revisión")
     assert "proyecto" in reply.lower()
     assert stored(page, "entries") in (None, [])
+
+
+def test_app_and_assistant_names_are_not_customizable(make_page):
+    page = make_page()
+    page.evaluate("localStorage.setItem('registro-horas.v1.settings', JSON.stringify({ appTitle: 'Otro', botName: 'TimeBot' }))")
+    page.reload()
+    page.goto(page.url.split("#")[0] + "#configuracion")
+    assert page.locator("#cBot, #cTitle").count() == 0
+    assert page.title() == "Registro de horas"

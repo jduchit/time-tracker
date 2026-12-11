@@ -61,7 +61,7 @@ export const DEFAULTS = Object.freeze({
   aiModel: 'claude-haiku-5-5'
 });
 
-const TEXT_SETTINGS = ['appTitle', 'botName', 'userName', 'dateFormat', 'fileName', 'speechLang'];
+const TEXT_SETTINGS = ['userName', 'dateFormat', 'fileName', 'speechLang'];
 
 export const cloneColumns = (cols) => cols.map((c) => ({ ...c }));
 
@@ -107,6 +107,9 @@ export function sanitizeSettings(raw) {
   out.dailyTarget = Number.isFinite(out.dailyTarget) ? Math.min(24, Math.max(0, out.dailyTarget)) : DEFAULTS.dailyTarget;
   if (!MODEL_RE.test(out.aiModel)) out.aiModel = DEFAULTS.aiModel;
   for (const k of TEXT_SETTINGS) out[k] = cleanText(out[k], 120) || (k === 'userName' ? '' : DEFAULTS[k]);
+  // El nombre de la app y del asistente ya no se personalizan, se descarta lo que hubiera guardado
+  out.appTitle = DEFAULTS.appTitle;
+  out.botName = DEFAULTS.botName;
   return out;
 }
 
