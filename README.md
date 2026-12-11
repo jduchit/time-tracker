@@ -10,7 +10,7 @@
 
 
 <p align="center">
-  <a href="#features">Features</a> · <a href="#quick-start">Quick start</a> · <a href="#architecture">Architecture</a> · <a href="#tests">Tests</a> · <a href="#security">Security</a> · <a href="#license">License</a>
+  <a href="#features">Features</a> · <a href="#quick-start">Quick start</a> · <a href="#architecture">Architecture</a> · <a href="#deploy-to-github-pages">Deploy</a> · <a href="#tests">Tests</a> · <a href="#security">Security</a> · <a href="#license">License</a>
 </p>
 
 ---
@@ -63,6 +63,13 @@ The application is written in JavaScript using native ES modules, with no build 
 
 Domain modules do not know about the interface. When data changes, they publish an event on the bus (`core/events.js`), and the views update by subscribing to it. This avoids circular dependencies between layers.
 
+## Deploy to GitHub Pages
+
+1. In **Settings → Pages**, select **Source: GitHub Actions**.
+2. Push to `main`.
+
+The workflow runs the tests and, if they pass, publishes only `index.html`, the manifest, `assets/` and `src/`. Tests and documentation are not part of the site.
+
 ## Tests
 
 Unit tests (parser and text helpers, no dependencies to install):
@@ -110,7 +117,7 @@ The license text in [LICENSE](LICENSE.md) is the only legally binding version.
 </p>
 
 <p align="center">
-  <a href="#características">Características</a> · <a href="#inicio-rápido">Inicio rápido</a> · <a href="#arquitectura">Arquitectura</a> · <a href="#pruebas">Pruebas</a> · <a href="#seguridad">Seguridad</a> · <a href="#licencia">Licencia</a>
+  <a href="#características">Características</a> · <a href="#inicio-rápido">Inicio rápido</a> · <a href="#arquitectura">Arquitectura</a> · <a href="#despliegue-en-github-pages">Despliegue</a> · <a href="#pruebas">Pruebas</a> · <a href="#seguridad">Seguridad</a> · <a href="#licencia">Licencia</a>
 </p>
 
 ---
@@ -162,6 +169,13 @@ La aplicación está escrita en JavaScript con módulos ES nativos, sin paso de 
 | `src/ui/` | Vistas Hoy, Historial, Proyectos y Configuración |
 
 Los módulos de dominio no conocen la interfaz. Cuando cambian los datos, publican un evento en el bus (`core/events.js`) y las vistas se actualizan al suscribirse. Así se evitan dependencias circulares entre capas.
+
+## Despliegue en GitHub Pages
+
+1. En **Settings → Pages**, elige **Source: GitHub Actions**.
+2. Haz push a `main`.
+
+El workflow ejecuta las pruebas y, si pasan, publica solo `index.html`, el manifiesto, `assets/` y `src/`. Las pruebas y la documentación no forman parte del sitio.
 
 ## Pruebas
 
